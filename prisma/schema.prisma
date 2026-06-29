@@ -1,0 +1,132 @@
+// Catalyze360 data model
+//
+// Assets are the organizing unit. Each asset carries cross-functional
+// lens content, evidence, risks, timeline events, competitors, and a
+// decision history. pgvector is enabled for semantic search over
+// evidence and lens content (Phase 4 of the roadmap).
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pgvector(map: "vector")]
+}
+
+model Asset {
+  id            String   @id
+  name          String
+  type          String
+  subtitle      String
+  disease       String?
+  modality      String?
+  stage         String?
+  status        String
+  owner         String
+  decisionScore Int
+  riskScore     Int
+  npvUsdM       Float?
+  tags          String[]
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+
+  lenses      Lens[]
+  evidence    Evidence[]
+  risks       Risk[]
+  timeline    TimelineEvent[]
+  competitors Competitor[]
+  decisions   Decision[]
+
+  @@index([type])
+  @@index([status])
+}
+
+model Lens {
+  id       String  @id @default(cuid())
+  assetId  String
+  lens     String
+  headline String
+  body     String
+  metrics  Json?
+  asset    Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model Evidence {
+  id         String   @id @default(cuid())
+  assetId    String
+  title      String
+  source     String
+  sourceType String
+  url        String?
+  summary    String
+  confidence Float
+  date       DateTime
+  lens       String[]
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model Risk {
+  id          String @id @default(cuid())
+  assetId     String
+  title       String
+  category    String
+  severity    String
+  likelihood  String
+  description String
+  mitigation  String
+  asset       Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model TimelineEvent {
+  id          String   @id @default(cuid())
+  assetId     String
+  date        DateTime
+  title       String
+  category    String
+  description String
+  asset       Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model Competitor {
+  id       String @id @default(cuid())
+  assetId  String
+  company  String
+  asset    String
+  modality String
+  stage    String
+  note     String
+  parent   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+model Decision {
+  id             String   @id
+  assetId        String
+  question       String
+  recommendation String
+  reasoning      String
+  confidence     Float
+  status         String
+  decidedBy      String?
+  decidedAt      DateTime?
+  nextActions    String[]
+  evidenceIds    String[]
+  unknowns       String[]
+  alternatives   String[]
+  createdAt      DateTime @default(now())
+  asset          Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
