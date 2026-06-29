@@ -15,6 +15,12 @@ Unlike SharePoint, Jira, Slack, or Benchling, Catalyze360 is **not designed to s
 
 The flagship demo asset is the **PCSK9 Small-Molecule Program**.
 
+### 🌐 Live demo: **https://ds4cabs.github.io/Catalyze360/**
+
+The live demo is a static export deployed to GitHub Pages. It runs the AI Agent
+Layer client-side in deterministic mock mode (Pages has no server). To run the
+full platform with live AI and a database, see *Getting Started* below.
+
 ---
 
 ## ✨ What's in this MVP

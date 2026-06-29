@@ -9,6 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { AGENT_LABELS, type AgentInsight, type AgentKey } from "@/lib/types";
 import { formatPct } from "@/lib/utils";
+import { mockInsight } from "@/lib/ai/mock";
+import { ASSETS } from "@/lib/data/seed-data";
+
+// In the static GitHub Pages build there is no server, so insights are
+// computed client-side in deterministic mock mode from the bundled dataset.
+const STATIC = process.env.NEXT_PUBLIC_STATIC === "1";
 
 const AGENTS: AgentKey[] = [
   "executive",
@@ -26,6 +32,11 @@ async function fetchInsight(agent: AgentKey, assetId: string): Promise<{
   insight: AgentInsight;
   aiConfigured: boolean;
 }> {
+  if (STATIC) {
+    const asset = ASSETS.find((a) => a.id === assetId);
+    if (!asset) throw new Error(`Asset not found: ${assetId}`);
+    return { insight: mockInsight(agent, asset), aiConfigured: false };
+  }
   const res = await fetch("/api/agents", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
